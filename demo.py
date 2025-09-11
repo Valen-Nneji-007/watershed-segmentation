@@ -10,7 +10,7 @@ def watershed():
 
     img = cv.resize(resize,(342,512))
     #img = cv.imread(imgPath)
-    img = img[900:1300,300:900]
+    #img = img1[900:1300,300:900]
 
     imgRGB = cv.cvtColor(img,cv.COLOR_BGR2RGB)
     img = cv.cvtColor(img,cv.COLOR_BGR2GRAY)
@@ -23,14 +23,33 @@ def watershed():
     _,imgThreshold = cv.threshold(img,120, 255, cv.THRESH_BINARY_INV)
     plt.imshow(imgThreshold,cmap='gray')
 
-    plt.sunplot(233)
+    plt.subplot(233)
     kernel = np.ones((3,3),np.uint8)
     imgDilate = cv.morphologyEx(imgThreshold, cv.MORPH_DILATE, kernel)
     plt.imshow(imgDilate)
 
     plt.subplot(234)
     disTrans = cv.distanceTransform(imgDilate, cv.DIST_L2, 5)
-    plt.show(disTrans)
+    plt.imshow(disTrans)
+
+    plt.subplot(235)
+    _,distThresh = cv.threshold(disTrans,15,255,cv.THRESH_BINARY)
+    plt.imshow(distThresh)
+
+    plt.subplot(236)
+    distThresh = np.uint8(distThresh)
+    _,labels = cv.connectedComponents(distThresh)
+    plt.imshow(labels)
+
+    plt.figure()
+    plt.subplot(121)
+    labels = np.int32(labels)
+    labels = cv.watershed(imgRGB,labels)
+    plt.imshow(labels)
+
+    plt.subplot(122)
+    imgRGB[labels==-1] = [255,0,0]
+    plt.imshow(imgRGB)
 
 
 
